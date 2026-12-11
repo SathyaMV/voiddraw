@@ -1,0 +1,47 @@
+.vd-root { height: 100%; --vd-bg: #fff; --vd-fg: #1b1b1f; --vd-muted: #6b6b76; --vd-line: #e4e4ea; --vd-hover: #f1f0ff; --vd-accent: #6965db; }
+.vd-root.vd-dark { --vd-bg: #232329; --vd-fg: #e3e3e8; --vd-muted: #a3a3ad; --vd-line: #3a3a44; --vd-hover: #31303b; --vd-accent: #a8a5ff; }
+
+.vd-notes-btn { display: flex; align-items: center; gap: 8px; height: 36px; max-width: 220px; padding: 0 12px;
+  border: none; border-radius: 8px; background: var(--island-bg-color, #ececf4); color: var(--text-primary-color, inherit);
+  font: 500 14px/1 Assistant, system-ui, sans-serif; cursor: pointer; box-shadow: var(--shadow-island, none); }
+.vd-notes-btn:hover { filter: brightness(0.97); }
+.vd-notes-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+
+.vd-panel-backdrop { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.25); display: flex; justify-content: flex-end; }
+.vd-panel { width: min(380px, 100vw); height: 100%; overflow-y: auto; box-sizing: border-box; padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--vd-bg); color: var(--vd-fg); font: 14px/1.4 Assistant, system-ui, sans-serif; box-shadow: -8px 0 24px rgba(0,0,0,.15);
+  display: flex; flex-direction: column; gap: 14px; animation: vd-slide .18s ease-out; }
+@keyframes vd-slide { from { transform: translateX(30px); opacity: 0; } }
+.vd-panel header { display: flex; align-items: center; justify-content: space-between; padding-top: env(safe-area-inset-top); }
+.vd-panel h2 { margin: 0; font-size: 20px; }
+.vd-panel h3 { margin: 0 0 6px; font-size: 15px; }
+.vd-account, .vd-pen { border: 1px solid var(--vd-line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.vd-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vd-strong { font-weight: 600; }
+.vd-muted { color: var(--vd-muted); font-size: 12.5px; }
+.vd-status { font-size: 12.5px; color: var(--vd-muted); }
+.vd-status.vd-error { color: #e03131; }
+.vd-status.vd-ok { color: #2f9e44; }
+.vd-error { color: #e03131; font-size: 12.5px; word-break: break-word; }
+.vd-btn { border: 1px solid var(--vd-line); background: transparent; color: var(--vd-fg); border-radius: 8px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+.vd-btn:hover:not(:disabled) { background: var(--vd-hover); }
+.vd-btn:disabled { opacity: .6; cursor: default; }
+.vd-primary { background: var(--vd-accent); border-color: var(--vd-accent); color: #fff; }
+.vd-primary:hover:not(:disabled) { background: var(--vd-accent); filter: brightness(1.08); }
+.vd-new { width: 100%; }
+.vd-link { align-self: flex-start; background: none; border: none; padding: 0; color: var(--vd-accent); font: inherit; cursor: pointer; }
+.vd-icon { background: none; border: none; color: var(--vd-muted); font-size: 16px; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.vd-icon:hover { background: var(--vd-hover); color: var(--vd-fg); }
+.vd-danger { color: #e03131; font-size: 13px; font-weight: 600; }
+.vd-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.vd-list li { display: flex; align-items: center; gap: 2px; border-radius: 10px; padding: 2px 4px; }
+.vd-list li.vd-active { background: var(--vd-hover); }
+.vd-note { flex: 1; min-width: 0; text-align: left; background: none; border: none; color: inherit; font: inherit; padding: 8px 6px; cursor: pointer; display: flex; flex-direction: column; }
+.vd-note-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-list input { flex: 1; font: inherit; padding: 8px; border: 1px solid var(--vd-accent); border-radius: 8px; background: var(--vd-bg); color: var(--vd-fg); }
+.vd-toggle { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+.vd-toggle input { width: 18px; height: 18px; accent-color: var(--vd-accent); }
+.vd-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--vd-muted); }
+.vd-field select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--vd-line); background: var(--vd-bg); color: var(--vd-fg); }
+@media (max-width: 600px) { .vd-notes-title { max-width: 110px; } }

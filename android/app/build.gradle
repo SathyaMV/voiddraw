@@ -1,0 +1,84 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace "com.voiddraw.app"
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.voiddraw.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode (System.getenv("VERSION_CODE") ?: "2").toInteger()
+        versionName "1.1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Signing: CI passes the keystore through environment variables; locally
+    // (Android Studio) it is read from android/keystore.properties, which is
+    // not committed. Debug builds use the same key, so one Google sign-in
+    // client works for both.
+    def ksProps = new Properties()
+    def ksFile = rootProject.file("keystore.properties")
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    def ksPath = System.getenv("VOIDDRAW_KEYSTORE") ?: ksProps.getProperty("storeFile")
+    def ksPass = System.getenv("VOIDDRAW_KEYSTORE_PASSWORD") ?: ksProps.getProperty("storePassword")
+    def hasKey = ksPath && ksPass && rootProject.file(ksPath).exists()
+
+    signingConfigs {
+        if (hasKey) {
+            voiddraw {
+                storeFile rootProject.file(ksPath)
+                storePassword ksPass
+                keyAlias "voiddraw"
+                keyPassword ksPass
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            if (hasKey) signingConfig signingConfigs.voiddraw
+        }
+        release {
+            if (hasKey) signingConfig signingConfigs.voiddraw
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    implementation "androidx.activity:activity:$androidxActivityVersion"
+    // Google sign-in for Drive sync
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+    // On-device handwriting recognition (S Pen -> text)
+    implementation 'com.google.mlkit:digital-ink-recognition:19.0.0'
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

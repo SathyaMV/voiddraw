@@ -1,0 +1,10 @@
+node_modules/
+dist/
+release/
+google-config.json
+*.zip
+VoidDraw-*-win/
+signing/
+*.jks
+keystore.properties
+*.apk

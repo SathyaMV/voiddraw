@@ -1,0 +1,5 @@
+{
+  "desktopClientId": "PASTE-DESKTOP-CLIENT-ID.apps.googleusercontent.com",
+  "desktopClientSecret": "PASTE-DESKTOP-CLIENT-SECRET",
+  "webClientId": "OPTIONAL-WEB-CLIENT-ID.apps.googleusercontent.com"
+}
