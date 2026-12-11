@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -69,3 +72,15 @@ jobs:
           name: VoidDraw-apk
           path: VoidDraw-*.apk
           retention-days: 30
+
+      - name: Publish release
+        if: hashFiles('VoidDraw-*-UNSIGNED.apk') == ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: VoidDraw (Android build ${{ github.run_number }})
+          body: |
+            Signed Android APK built from ${{ github.sha }}.
+            Install on your phone: download the .apk and open it (allow "Install unknown apps" for your browser/Files app).
+          files: VoidDraw-*.apk
+          make_latest: true
