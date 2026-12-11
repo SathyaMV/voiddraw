@@ -37,6 +37,10 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.VOIDDRAW_KEYSTORE_B64 }}
         run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::warning::VOIDDRAW_KEYSTORE_B64 secret is not set - building an UNSIGNED APK (Google sign-in will not work in it)."
+            exit 0
+          fi
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/voiddraw-release.jks"
           echo "VOIDDRAW_KEYSTORE=$RUNNER_TEMP/voiddraw-release.jks" >> "$GITHUB_ENV"
 
@@ -51,9 +55,14 @@ jobs:
 
       - name: Check signature
         run: |
-          APK=android/app/build/outputs/apk/release/app-release.apk
-          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs "$APK" | grep -i "SHA-1"
-          cp "$APK" "VoidDraw-${{ github.run_number }}.apk"
+          OUT=android/app/build/outputs/apk/release
+          ls -la $OUT
+          if [ -f $OUT/app-release.apk ]; then
+            $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify --print-certs $OUT/app-release.apk | grep -i "SHA-1"
+            cp $OUT/app-release.apk "VoidDraw-${{ github.run_number }}.apk"
+          else
+            cp $OUT/app-release-unsigned.apk "VoidDraw-${{ github.run_number }}-UNSIGNED.apk"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
