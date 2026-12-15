@@ -41,12 +41,12 @@ app.whenReady().then(() => {
   auth.register(ipcMain);
   // Make Google API responses readable from the app:// origin.
   session.defaultSession.webRequest.onHeadersReceived(
-    { urls: ["https://www.googleapis.com/*", "https://oauth2.googleapis.com/*"] },
+    { urls: ["https://www.googleapis.com/*", "https://oauth2.googleapis.com/*", "https://identitytoolkit.googleapis.com/*", "https://securetoken.googleapis.com/*", "https://firestore.googleapis.com/*", "https://firebaseinstallations.googleapis.com/*"] },
     (details, cb) => {
       const h = { ...details.responseHeaders };
       for (const k of Object.keys(h)) if (k.toLowerCase().startsWith("access-control-")) delete h[k];
       h["Access-Control-Allow-Origin"] = ["app://voiddraw"];
-      h["Access-Control-Allow-Headers"] = ["Authorization, Content-Type"];
+      h["Access-Control-Allow-Headers"] = ["Authorization, Content-Type, *"];
       h["Access-Control-Allow-Methods"] = ["GET, POST, PATCH, DELETE, OPTIONS"];
       h["Access-Control-Expose-Headers"] = ["*"];
       cb({ responseHeaders: h, statusLine: details.method === "OPTIONS" ? "HTTP/1.1 200 OK" : details.statusLine });

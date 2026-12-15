@@ -1,9 +1,9 @@
 // S Pen -> text. Strokes drawn with a stylus are collected; after a short
 // pause they are sent to on-device handwriting recognition (Android) and
-// replaced by a text element in Excalidraw's hand-drawn font. The result is
+// replaced by a text element in the hand-drawn font. The result is
 // a normal text element, so it syncs to every device like any other edit.
 import { Capacitor } from "@capacitor/core";
-import { convertToExcalidrawElements, FONT_FAMILY, CaptureUpdateAction } from "@excalidraw/excalidraw";
+import { createElements, FONT_FAMILY, CaptureUpdateAction } from "./engine.js";
 import { VoidNative } from "./auth.js";
 
 export const inkSupported = Capacitor.getPlatform() === "android" || (typeof window !== "undefined" && !!window.__VD_INK_TEST);
@@ -62,7 +62,7 @@ export async function convertInkToText(api, ids, lang) {
   const height = box.maxY - box.minY;
   const lines = text.split("\n").length;
   const fontSize = Math.round(Math.min(96, Math.max(14, (height / lines) * 0.7)));
-  const [textEl] = convertToExcalidrawElements([{
+  const [textEl] = createElements([{
     type: "text",
     x: box.minX,
     y: box.minY,
@@ -101,7 +101,7 @@ export function createPenWatcher(api, getSettings, onToast) {
   const onUp = (ev) => {
     if (!penActive || ev.pointerType !== "pen") return;
     penActive = false;
-    // Let Excalidraw finish the stroke, then pick up new freedraw elements.
+    // Let the canvas finish the stroke, then pick up new freedraw elements.
     setTimeout(() => {
       for (const e of api.getSceneElements()) {
         if (!known.has(e.id)) {

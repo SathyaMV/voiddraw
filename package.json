@@ -1,8 +1,8 @@
 {
   "name": "voiddraw",
   "productName": "VoidDraw",
-  "version": "1.1.0",
-  "description": "Offline hand-drawn whiteboard (built on Excalidraw, MIT)",
+  "version": "1.2.0",
+  "description": "VoidDraw: hand-drawn notes for Windows & Android with Google Drive sync, folders, live sharing and S Pen handwriting",
   "author": "Sathya Narayanan M",
   "license": "MIT",
   "main": "electron/main.cjs",
@@ -24,12 +24,14 @@
     "files": [
       "dist/**/*",
       "electron/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
     ],
     "fileAssociations": [
       {
-        "ext": "excalidraw",
-        "name": "Excalidraw drawing"
+        "ext": "voiddraw",
+        "name": "VoidDraw note"
       }
     ],
     "win": {
@@ -42,7 +44,8 @@
         }
       ],
       "icon": "build/icon.png"
-    }
+    },
+    "copyright": "Copyright (c) 2026 Sathya Narayanan M"
   },
   "devDependencies": {
     "@capacitor/android": "^7.6.11",
@@ -58,5 +61,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "vite": "^6.4.6"
-  }
+  },
+  "dependencies": {
+    "firebase": "^12.19.0"
+  },
+  "repository": "github:SathyaMV/voiddraw"
 }

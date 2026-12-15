@@ -1,87 +1,74 @@
 # VoidDraw
 
-Offline hand-drawn notes and whiteboard for Windows and Android, built on the
-open-source Excalidraw editor (MIT license).
+Hand-drawn notes and whiteboards for **Windows** and **Android** — with Google Drive
+sync, folders, live sharing and S Pen handwriting. Open source under the MIT License.
 
-- **Notes**: open the panel from the button at the top right (or the ☰ menu > *Notes & Google sync*).
-- **Google Drive sync**: sign in with Google on both PC and phone. Each note is saved as
-  `<title>.excalidraw` in a **VoidDraw** folder in your Drive. The files also open on excalidraw.com.
-  The app can only see files it created, not the rest of your Drive.
-  Edits merge shape by shape, so working on the same note on both devices is fine.
-  Notes work offline too and sync when you're back online.
-- **S Pen to text (Android)**: pick the pencil tool and write with the S Pen. After a short pause
-  your handwriting becomes text in the hand-drawn Excalifont, and that text syncs to the PC like
-  anything else. Finger or mouse drawings stay as drawings. Ctrl+Z / undo brings the ink back.
-  You can choose the language (English, Tamil, Hindi, …) in the Notes panel. The handwriting model
-  (~20 MB) downloads once and then works offline. Select ink and use
-  ☰ > *Convert selected ink to text* to convert it manually.
+## Features
 
----
+- **Notes & folders** — the **+** button creates a note instantly. In the Notes panel you can
+  create folders and subfolders, rename, move (drag & drop on PC, or *Move to…* on a phone),
+  delete and search. Deleting a folder never deletes notes: they move up a level.
+- **Google Drive sync** — sign in with Google on every device. Notes are saved as
+  `<title>.voiddraw` files plus `folders.voiddraw.json` in a **VoidDraw** folder in your Drive
+  (the app can only see files it created). Edits merge shape-by-shape, so working on the same
+  note on two devices is safe; it all works offline and syncs when you're back online.
+- **Live sharing** — *Share…* a note with someone's Google email; both of you can edit it at the
+  same time and see each other's changes live. They find it under **Shared with me**.
+- **S Pen** — on Android, writing with the S Pen turns into text in the hand-drawn font after a
+  short pause (on-device ML Kit handwriting recognition, many languages). **Hold the S Pen side
+  button to erase** while it's held. Both can be switched off under *Pen settings*.
+- **Files** — *Import file…* opens `.voiddraw` files (and older `.excalidraw`/`.json` scenes);
+  *Save as .voiddraw file…* and *Export as PNG* save copies.
 
-## One-time Google setup (about 10 minutes)
+## Install
 
-Sync needs your own free Google Cloud project, so sign-in shows "VoidDraw" and the data
-goes only to your own Drive.
+- **Windows**: download `VoidDraw-<version>-win.zip` from the latest GitHub Release, unzip, put
+  `google-config.json` next to `VoidDraw.exe`, run it. (Unsigned: SmartScreen → *More info* →
+  *Run anyway*.)
+- **Android**: download `VoidDraw-<n>.apk` from the latest Release on your phone and open it
+  (allow *Install unknown apps* for your browser / Files app).
 
-1. Go to https://console.cloud.google.com and create a project named **VoidDraw**.
-2. **APIs & Services > Library**: enable the **Google Drive API**.
-3. **Google Auth Platform** (OAuth consent screen):
-   - Branding: app name *VoidDraw*, your email.
-   - Audience: **External**. Add your Gmail as a **Test user**.
-   - Data access: add the scope `.../auth/drive.file`.
-   - Later, switch the app from *Testing* to **In production** (Audience > Publish app).
-     Otherwise Google logs you out every 7 days. `drive.file` is a non-sensitive scope,
-     so publishing doesn't need Google review. You'll just see an "unverified app" screen
-     the first time: click *Advanced > Go to VoidDraw*.
-4. **Clients > Create client > Desktop app** (name: *VoidDraw Windows*).
-   Copy the **Client ID** and **Client secret**.
-5. **Clients > Create client > Android**:
-   - Package name: `com.voiddraw.app`
-   - SHA-1: open the `android` folder in Android Studio, then go to *Gradle panel >
-     app > Tasks > android > signingReport* (or in a terminal:
-     `keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android`).
-     Paste the **SHA1** line. If you later sign a release APK with your own keystore,
-     add a second Android client with that keystore's SHA-1.
-   - Android needs no ID in the code. Google matches the app by package name and SHA-1.
-6. Copy `google-config.example.json` to **`google-config.json`**, fill in the desktop
-   client ID and secret, and put it **next to `VoidDraw.exe`**. No rebuild is needed.
+## One-time Google setup (already done for this project)
 
-Then: Windows: Notes panel > **Sign in with Google**. This opens your browser; approve, then come back.
-Android: same button, which shows the Google account picker.
+Google Cloud project `voiddraw`: Drive API enabled; OAuth consent screen (External, scope
+`drive.file`); OAuth clients *VoidDraw Windows* (Desktop app — its ID/secret go in
+`google-config.json`, see `google-config.example.json`) and *VoidDraw Android* (package
+`com.voiddraw.app` + the release key's SHA-1). Firebase added to the same project for live
+sharing: Authentication → Google enabled; Firestore (asia-south1) with `firestore.rules`.
 
----
+While the consent screen is in **Testing**, only listed **test users** can sign in (add the
+people you share with under *Google Auth Platform → Audience → Test users*) and sign-ins expire
+after 7 days. Publishing the app ("In production") removes both limits.
 
-## Windows
-Unzip `VoidDraw-1.1.0-win.zip`, put `google-config.json` beside `VoidDraw.exe`, and run it.
-It's unsigned, so SmartScreen may warn: click *More info > Run anyway*.
+## Build
 
-## Android (build in Android Studio)
-1. Install Android Studio. *File > Open* > the `android` folder. Wait for Gradle sync.
-2. Do step 5 above (SHA-1) once.
-3. Plug in your phone with USB debugging on and press **Run**. Or use *Build > Build APK(s)*:
-   the APK is at `android/app/build/outputs/apk/debug/app-debug.apk`.
-
-## Developing
 ```
 npm install --legacy-peer-deps
-npm run dev            # browser at http://localhost:5173
-npm run build && npm run electron
-npm run dist:win       # -> release/VoidDraw-<version>-win.zip
-npm run android:sync   # rebuild the web part and copy it into android/
+npm run dev            # browser, http://localhost:5173
+npm run dist:win       # Windows zip → release/
+npm run android:sync   # web build → android/, then open android/ in Android Studio
 ```
-Browser/PWA sign-in (optional): create a *Web application* client with the authorized
-JavaScript origin `http://localhost:5173` (or your hosting URL), put it in `webClientId`,
-and copy `google-config.json` into `public/`.
+Every push to `main` builds a signed APK on GitHub Actions and publishes it as a Release
+(signing key from the `VOIDDRAW_KEYSTORE_B64` / `VOIDDRAW_KEYSTORE_PASSWORD` secrets).
 
-| File | What it does |
+| Path | What it is |
 |---|---|
-| `src/App.jsx` | editor, menu, autosave |
-| `src/NotesPanel.jsx` | notes list, Google account, S Pen settings |
-| `src/sync.js` | Google Drive sync and per-element merge |
-| `src/store.js` | local storage (IndexedDB) |
-| `src/auth.js` | Google sign-in for Windows / Android / web |
-| `src/ink.js` | S Pen to text |
-| `electron/auth.cjs` | Windows Google sign-in (browser + PKCE; token encrypted with Windows DPAPI) |
-| `android/app/src/main/java/com/voiddraw/app/VoidNativePlugin.java` | Android sign-in and ML Kit handwriting recognition |
+| `src/App.jsx` | editor shell, menus, top bar / phone controls |
+| `src/NotesPanel.jsx` | notes, folders, search, account, pen settings |
+| `src/store.js` | local notes & folders (IndexedDB) |
+| `src/sync.js` | Google Drive sync with per-shape merging |
+| `src/share.js`, `src/ShareDialog.jsx`, `firestore.rules` | live sharing (Firestore) |
+| `src/pen.js` | S Pen side button → eraser |
+| `src/ink.js` | S Pen handwriting → text |
+| `src/fileio.js` | `.voiddraw` import/export |
+| `src/engine.js` | the canvas engine (the only file that imports it) |
+| `electron/` | Windows app shell and Google sign-in |
+| `android/` | Android app (Capacitor) incl. native sign-in + handwriting plugin |
 
-Credits: Excalidraw (https://github.com/excalidraw/excalidraw), MIT License.
+## Licence and credits
+
+VoidDraw is MIT-licensed (see `LICENSE`). It uses the open-source
+[Excalidraw](https://github.com/excalidraw/excalidraw) editor component (MIT) as its canvas
+engine, plus open-source fonts and libraries; their licence notices are in
+`THIRD_PARTY_NOTICES.md` and on the app's *About VoidDraw & credits* screen. VoidDraw is an
+independent project, not affiliated with or endorsed by Excalidraw.

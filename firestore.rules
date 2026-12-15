@@ -1,0 +1,30 @@
+rules_version = '2';
+// VoidDraw live sharing: only people listed in a share's `members` can read
+// or write it; only its owner can change who is in the list or delete it.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me() { return request.auth != null && request.auth.token.email_verified == true
+                    ? request.auth.token.email.lower() : ''; }
+    function share(id) { return get(/databases/$(database)/documents/shares/$(id)).data; }
+
+    match /shares/{shareId} {
+      allow read: if me() != '' && me() in resource.data.members;
+      allow create: if me() != '' && request.resource.data.owner == me()
+                    && me() in request.resource.data.members
+                    && request.resource.data.members.size() <= 50;
+      allow update: if me() != '' && me() in resource.data.members
+                    && request.resource.data.owner == resource.data.owner
+                    && (me() == resource.data.owner
+                        || request.resource.data.members == resource.data.members);
+      allow delete: if me() == resource.data.owner;
+
+      match /elements/{elementId} {
+        allow read, write: if me() != '' && me() in share(shareId).members;
+      }
+      match /files/{fileId} {
+        allow read, write: if me() != '' && me() in share(shareId).members
+                           && (request.resource == null || request.resource.data.json.size() < 950000);
+      }
+    }
+  }
+}

@@ -45,3 +45,90 @@
 .vd-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--vd-muted); }
 .vd-field select { font: inherit; padding: 8px; border-radius: 8px; border: 1px solid var(--vd-line); background: var(--vd-bg); color: var(--vd-fg); }
 @media (max-width: 600px) { .vd-notes-title { max-width: 110px; } }
+
+/* ---------- v1.2: top-right group, phone layout ---------- */
+.vd-editor { height: 100%; position: relative; }
+.vd-topright { display: flex; gap: 6px; align-items: center; }
+.vd-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none;
+  border: none; border-radius: 8px; background: var(--island-bg-color, #ececf4); color: var(--icon-fill-color, inherit);
+  cursor: pointer; box-shadow: var(--shadow-island, none); }
+.vd-icon-btn:hover { filter: brightness(0.96); }
+.vd-notes-mobile .vd-dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; box-shadow: 0 0 0 2px var(--island-bg-color, #fff); }
+.vd-shared-badge { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 10px; background: #e7f5ff; color: #1971c2; }
+.vd-dark .vd-shared-badge { background: #1c3a57; color: #a5d8ff; }
+.vd-fab { position: absolute; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; width: 52px; height: 52px; border-radius: 16px;
+  border: none; background: var(--vd-accent); color: #fff; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 18px rgba(105,101,219,.35); cursor: pointer; }
+.vd-fab svg { width: 24px; height: 24px; }
+/* Phone: VoidDraw's controls float above the bottom bar, not in the top bar. */
+.vd-chip { position: absolute; left: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 4; max-width: calc(100% - 100px);
+  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border: none; border-radius: 22px;
+  background: var(--island-bg-color, #fff); color: var(--text-primary-color, #1b1b1f); box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  font: 600 14px/1 Assistant, system-ui, sans-serif; cursor: pointer; }
+.vd-chip .vd-notes-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Engine links that point to its own website are hidden: VoidDraw has its own credits screen. */
+.excalidraw .HelpDialog__header,
+.excalidraw .default-sidebar-trigger,
+.excalidraw .welcome-screen-menu-item--help { display: none !important; }
+
+/* ---------- notes panel v2 ---------- */
+.vd-header-actions { display: flex; gap: 2px; align-items: center; }
+.vd-toolbar { display: flex; gap: 8px; }
+.vd-grow { flex: 1; }
+.vd-search { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vd-line); background: var(--vd-bg); color: var(--vd-fg); }
+.vd-tree { list-style: none; margin: 0; padding: 4px 0; display: flex; flex-direction: column; gap: 1px; border-radius: 10px; min-height: 24px; }
+.vd-tree.vd-drop { outline: 2px dashed var(--vd-accent); outline-offset: 2px; }
+.vd-row { position: relative; display: flex; align-items: center; gap: 2px; border-radius: 10px; padding: 0 2px 0 calc(4px + var(--depth, 0) * 18px); }
+.vd-row:hover { background: var(--vd-hover); }
+.vd-row.vd-active { background: var(--vd-hover); box-shadow: inset 3px 0 0 var(--vd-accent); }
+.vd-row.vd-drop { outline: 2px solid var(--vd-accent); background: var(--vd-hover); }
+.vd-row.vd-empty { padding-top: 4px; padding-bottom: 4px; padding-left: calc(30px + var(--depth, 0) * 18px); }
+.vd-row.vd-empty:hover { background: none; }
+.vd-item { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: none; color: inherit; font: inherit; padding: 8px 4px; cursor: pointer; }
+.vd-item-icon { display: inline-flex; color: var(--vd-muted); flex: none; }
+.vd-folder-icon { color: #e8a33d; }
+.vd-chev { display: inline-flex; width: 14px; color: var(--vd-muted); flex: none; }
+.vd-item-text { min-width: 0; display: flex; flex-direction: column; }
+.vd-item-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vd-folder .vd-item-title { font-weight: 600; }
+.vd-count { margin-left: auto; font-size: 12px; color: var(--vd-muted); background: var(--vd-line); border-radius: 10px; padding: 1px 7px; }
+.vd-inline-icon { display: inline-flex; vertical-align: -3px; }
+.vd-more { opacity: .55; }
+.vd-row:hover .vd-more, .vd-more:focus-visible { opacity: 1; }
+@media (hover: none) { .vd-more { opacity: .9; } }
+.vd-rename { flex: 1; font: inherit; padding: 7px 8px; margin: 3px 0; border: 1px solid var(--vd-accent); border-radius: 8px; background: var(--vd-bg); color: var(--vd-fg); min-width: 0; }
+.vd-menu { position: absolute; right: 4px; top: calc(100% - 4px); z-index: 5; min-width: 200px; padding: 6px; border-radius: 12px;
+  background: var(--vd-bg); border: 1px solid var(--vd-line); box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+.vd-menu button { text-align: left; background: none; border: none; color: var(--vd-fg); font: inherit; padding: 9px 10px; border-radius: 8px; cursor: pointer; }
+.vd-menu button:hover { background: var(--vd-hover); }
+.vd-menu .vd-danger { color: #e03131; }
+.vd-section { margin: 6px 4px 0; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--vd-muted); }
+.vd-row-flex { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.vd-settings-toggle { font-size: 13px; }
+.vd-account { margin-top: auto; }
+
+/* ---------- bottom sheets (move, share, credits) ---------- */
+.vd-sheet-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.vd-sheet { width: min(440px, 100%); max-height: min(80vh, 640px); overflow-y: auto; box-sizing: border-box; padding: 18px;
+  background: var(--vd-bg); color: var(--vd-fg); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+  font: 14px/1.45 Assistant, system-ui, sans-serif; display: flex; flex-direction: column; gap: 10px; }
+.vd-sheet h3 { margin: 0; font-size: 17px; overflow-wrap: anywhere; }
+.vd-sheet h4 { margin: 4px 0 0; font-size: 14px; }
+.vd-sheet p { margin: 0; }
+.vd-sheet ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.vd-sheet li > button { width: 100%; display: flex; align-items: center; gap: 8px; text-align: left; background: none; border: none; color: inherit; font: inherit; padding: 9px 12px; border-radius: 8px; cursor: pointer; }
+.vd-sheet li > button:hover:not(:disabled) { background: var(--vd-hover); }
+.vd-sheet li > button:disabled { opacity: .5; cursor: default; }
+.vd-sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+.vd-sheet a { color: var(--vd-accent); }
+.vd-share-add { display: flex; gap: 8px; }
+.vd-share-add input { flex: 1; min-width: 0; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--vd-line); background: var(--vd-bg); color: var(--vd-fg); }
+.vd-members li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 2px; border-bottom: 1px solid var(--vd-line); overflow-wrap: anywhere; }
+.vd-danger-btn { border-color: #e03131; color: #e03131; }
+.vd-credit-list li { padding: 6px 0; border-bottom: 1px solid var(--vd-line); }
+@media (max-width: 600px) {
+  .vd-sheet-backdrop { align-items: flex-end; padding: 0; }
+  .vd-sheet { width: 100%; border-radius: 18px 18px 0 0; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .vd-panel { width: 100vw; }
+}

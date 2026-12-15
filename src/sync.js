@@ -1,8 +1,9 @@
-// Google Drive sync. Every note is a "<title>.excalidraw" file inside a
-// "VoidDraw" folder in the user's Drive. Merging is per element: the edit
+// Google Drive sync. Every note is a "<title>.voiddraw" file inside a
+// "VoidDraw" folder in the user's Drive; the folder tree lives in
+// "folders.voiddraw.json" next to them. Merging is per element: the edit
 // with the higher element version wins, so two devices never clobber each
 // other's work, and deletions travel as isDeleted tombstones.
-import { reconcileElements } from "@excalidraw/excalidraw";
+import { reconcileElements } from "./engine.js";
 import { getToken } from "./auth.js";
 import {
   loadIndex, saveIndex, loadScene, saveScene, deleteScene, newMeta, pickAppState,
@@ -81,19 +82,38 @@ async function listRemote(folderId) {
     out.push(...(r.files || []));
     pageToken = r.nextPageToken || "";
   } while (pageToken);
-  return out.filter((f) => f.appProperties?.noteId);
+  return out;
 }
+
+const FOLDERS_FILE = "folders.voiddraw.json";
 
 const download = async (fileId) => (await drive(`/files/${fileId}?alt=media`)).json();
 
 function safeName(title) {
-  return (title || "Untitled").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) + ".excalidraw";
+  return (title || "Untitled").replace(/[\\/:*?"<>|]/g, "_").slice(0, 80) + ".voiddraw";
+}
+const stripExt = (name) => name.replace(/\.(voiddraw|excalidraw|json)$/i, "");
+
+async function multipartUpload(fileId, metadata, body) {
+  const boundary = "voiddraw" + Math.random().toString(36).slice(2);
+  const multipart =
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`;
+  const path = fileId
+    ? `/files/${fileId}?uploadType=multipart&fields=id,modifiedTime`
+    : `/files?uploadType=multipart&fields=id,modifiedTime`;
+  const r = await drive(path, {
+    method: fileId ? "PATCH" : "POST",
+    headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+    body: multipart,
+  }, UPLOAD);
+  return r.json();
 }
 
 async function upload(meta, folderId, scene) {
   const body = JSON.stringify({
-    type: "excalidraw",
-    version: 2,
+    type: "voiddraw",
+    version: 1,
     source: "voiddraw",
     elements: scene.elements,
     appState: pickAppState(scene.appState),
@@ -101,22 +121,43 @@ async function upload(meta, folderId, scene) {
   });
   const metadata = {
     name: safeName(meta.title),
-    appProperties: { noteId: meta.id, title: meta.title.slice(0, 100) },
+    appProperties: {
+      noteId: meta.id,
+      title: meta.title.slice(0, 100),
+      folderId: meta.folderId || "",
+      metaUpdatedAt: String(meta.metaUpdatedAt || 0),
+    },
     ...(meta.driveFileId ? {} : { parents: [folderId], mimeType: "application/json" }),
   };
-  const boundary = "voiddraw" + Math.random().toString(36).slice(2);
-  const multipart =
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-    `--${boundary}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${boundary}--`;
-  const path = meta.driveFileId
-    ? `/files/${meta.driveFileId}?uploadType=multipart&fields=id,modifiedTime`
-    : `/files?uploadType=multipart&fields=id,modifiedTime`;
-  const r = await drive(path, {
-    method: meta.driveFileId ? "PATCH" : "POST",
-    headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
-    body: multipart,
-  }, UPLOAD);
-  return r.json();
+  return multipartUpload(meta.driveFileId, metadata, body);
+}
+
+// Folder tree: last change wins per folder; deleted folders stay as tombstones.
+function mergeFolders(a = {}, b = {}) {
+  const out = { ...a };
+  for (const [id, f] of Object.entries(b)) {
+    if (!out[id] || (f.updatedAt || 0) > (out[id].updatedAt || 0)) out[id] = f;
+  }
+  return out;
+}
+const foldersSig = (fs) => JSON.stringify(Object.keys(fs).sort().map((k) => [k, fs[k].updatedAt]));
+
+async function syncFolders(folderId, remoteFile) {
+  const idx = await loadIndex();
+  const remote = remoteFile ? (await download(remoteFile.id)).folders || {} : {};
+  const merged = mergeFolders(idx.folders, remote);
+  if (foldersSig(merged) !== foldersSig(idx.folders)) {
+    await saveIndex((i) => { i.folders = mergeFolders(i.folders, merged); });
+  }
+  const needUpload = !remoteFile || foldersSig(merged) !== foldersSig(remote);
+  if (needUpload && (Object.keys(merged).length || remoteFile)) {
+    await multipartUpload(remoteFile?.id, {
+      name: FOLDERS_FILE,
+      appProperties: { kind: "folders" },
+      ...(remoteFile ? {} : { parents: [folderId], mimeType: "application/json" }),
+    }, JSON.stringify({ type: "voiddraw-folders", version: 1, folders: merged }));
+  }
+  await saveIndex((i) => { i.foldersDirty = false; });
 }
 
 // ---------------- merging ----------------
@@ -179,7 +220,9 @@ async function doSync() {
   setStatus({ state: "syncing", message: "Syncing…" });
   let idx = await loadIndex();
   const folderId = await ensureFolder(idx);
-  const remote = await listRemote(folderId);
+  const all = await listRemote(folderId);
+  const remote = all.filter((f) => f.appProperties?.noteId);
+  await syncFolders(folderId, all.find((f) => f.appProperties?.kind === "folders"));
   idx = await loadIndex();
   const byNote = new Map(remote.map((f) => [f.appProperties.noteId, f]));
 
@@ -194,8 +237,9 @@ async function doSync() {
     if (!meta) {
       await saveScene(id, { elements: remoteEls, appState: data.appState || {}, files: data.files || {} });
       await saveIndex((i) => {
-        i.notes[id] = { ...newMeta(id, f.appProperties.title || f.name.replace(/\.excalidraw$/, ""), false),
-          driveFileId: f.id, remoteModified: f.modifiedTime, updatedAt: Date.parse(f.modifiedTime) || Date.now() };
+        i.notes[id] = { ...newMeta(id, f.appProperties.title || stripExt(f.name), false, f.appProperties.folderId || null),
+          driveFileId: f.id, remoteModified: f.modifiedTime, updatedAt: Date.parse(f.modifiedTime) || Date.now(),
+          metaUpdatedAt: Number(f.appProperties.metaUpdatedAt) || 0 };
       });
       continue;
     }
@@ -212,7 +256,13 @@ async function doSync() {
       const m = i.notes[id];
       m.driveFileId = f.id;
       m.remoteModified = f.modifiedTime;
-      if (!m.dirty && f.appProperties.title) m.title = f.appProperties.title;
+      // Title and folder: the newer rename/move wins.
+      const remoteMeta = Number(f.appProperties.metaUpdatedAt) || 0;
+      if (remoteMeta > (m.metaUpdatedAt || 0) || (!m.dirty && !remoteMeta)) {
+        if (f.appProperties.title) m.title = f.appProperties.title;
+        m.folderId = f.appProperties.folderId || null;
+        m.metaUpdatedAt = remoteMeta || m.metaUpdatedAt;
+      }
       m.dirty = m.dirty || remoteMissesLocal;
       if (localChangedByMerge) m.updatedAt = Math.max(m.updatedAt, Date.parse(f.modifiedTime) || 0);
     });
@@ -222,7 +272,7 @@ async function doSync() {
   idx = await loadIndex();
   if (remote.length) {
     for (const meta of Object.values(idx.notes)) {
-      if (meta.driveFileId || meta.dirty || meta.deleted) continue;
+      if (meta.driveFileId || meta.dirty || meta.deleted || meta.shareId) continue;
       const sc = await currentScene(meta.id);
       if ((sc.elements || []).some((e) => !e.isDeleted)) continue;
       await deleteScene(meta.id);
@@ -265,6 +315,7 @@ async function doSync() {
       continue;
     }
     if (!meta.dirty) continue; // untouched notes don't need uploading
+    if (meta.shareRole === "guest") continue; // lives in the owner's Drive
     const scene = await currentScene(meta.id);
     const res = await upload(meta, folderId, scene);
     await saveIndex((i) => {

@@ -1,4 +1,4 @@
-name: Android APK
+name: Build VoidDraw (Android + Windows)
 
 on:
   push:
@@ -80,7 +80,38 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: VoidDraw (Android build ${{ github.run_number }})
           body: |
-            Signed Android APK built from ${{ github.sha }}.
-            Install on your phone: download the .apk and open it (allow "Install unknown apps" for your browser/Files app).
+            **VoidDraw** built from ${{ github.sha }}.
+
+            - **Android**: download the `.apk` on your phone and open it (allow "Install unknown apps" for your browser / Files app). Installs over the previous version; notes are kept.
+            - **Windows**: download the `-win.zip`, unzip, keep your `google-config.json` next to `VoidDraw.exe`, run it.
+
+            What's new in 1.2: own branding and `.voiddraw` file format, credits screen, fixed phone layout, S Pen side button erases, + button for new notes, folders (nested, move, rename, drag & drop, search), live note sharing.
           files: VoidDraw-*.apk
           make_latest: true
+
+  windows:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build Windows app (zip, x64)
+        run: |
+          npx vite build
+          npx electron-builder --win zip --x64 --publish never
+          ls -la release
+
+      - name: Attach to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          files: release/VoidDraw-*-win.zip
