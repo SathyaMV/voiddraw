@@ -8,6 +8,7 @@ import { syncNow, startAutoSync, scheduleSync, drive } from "./sync.js";
 import { inkSupported, INK_LANGUAGES } from "./ink.js";
 import ShareDialog from "./ShareDialog.jsx";
 import { refreshSharedWithMe, leaveShare } from "./share.js";
+import { syncNativePenSetting } from "./pen.js";
 
 function ago(ts) {
   if (!ts) return "";
@@ -362,14 +363,14 @@ export default function NotesPanel({ idx, sync, onClose }) {
           {error && <div className="vd-error">{error}</div>}
         </section>
 
-        <button className="vd-link vd-settings-toggle" onClick={() => setShowSettings((v) => !v)}>{showSettings ? "Hide" : "Show"} pen settings</button>
+        <button className="vd-link vd-settings-toggle" onClick={(e) => { const btn = e.currentTarget; setShowSettings((v) => { if (!v) setTimeout(() => btn.nextElementSibling?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50); return !v; }); }}>{showSettings ? "Hide" : "Show"} pen settings</button>
         {showSettings && (
           <section className="vd-pen">
             <label className="vd-toggle">
-              <input type="checkbox" checked={settings.penSideButtonErases} onChange={(e) => setS(setSettings({ penSideButtonErases: e.target.checked }))} />
+              <input type="checkbox" checked={settings.penSideButtonErases} onChange={(e) => { setS(setSettings({ penSideButtonErases: e.target.checked })); syncNativePenSetting(e.target.checked); }} />
               <span>Pen side button erases</span>
             </label>
-            <div className="vd-muted">Hold the S Pen button and touch the screen to erase, like an eraser end. Let go to go back to your tool.</div>
+            <div className="vd-muted">Hold the S Pen side button and strike through anything to erase it, like in Samsung Notes. Lift the pen to go back to your tool.</div>
             {inkSupported && (
               <>
                 <label className="vd-toggle">

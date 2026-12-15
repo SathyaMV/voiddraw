@@ -8,6 +8,7 @@ export const VoidNative = registerPlugin("VoidNative", {
     recognizeInk: (o) => (window.__mockInk ? window.__mockInk(o) : Promise.reject(new Error("Handwriting recognition is available in the Android app"))),
     authorize: () => Promise.reject(new Error("Not available on web")),
     clearToken: () => Promise.resolve(),
+    setPenSideButtonEraser: () => Promise.resolve(),
     addListener: () => Promise.resolve({ remove() {} }),
   }),
 });

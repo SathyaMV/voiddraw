@@ -122,6 +122,14 @@ public class VoidNativePlugin extends Plugin {
         }).start();
     }
 
+    // ---------------- S Pen side button ----------------
+
+    @PluginMethod
+    public void setPenSideButtonEraser(PluginCall call) {
+        MainActivity.penSideButtonErases = Boolean.TRUE.equals(call.getBoolean("enabled", true));
+        call.resolve();
+    }
+
     // ---------------- Handwriting recognition ----------------
 
     @PluginMethod

@@ -1,7 +1,7 @@
 {
   "name": "voiddraw",
   "productName": "VoidDraw",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "VoidDraw: hand-drawn notes for Windows & Android with Google Drive sync, folders, live sharing and S Pen handwriting",
   "author": "Sathya Narayanan M",
   "license": "MIT",

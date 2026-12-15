@@ -85,7 +85,7 @@ jobs:
             - **Android**: download the `.apk` on your phone and open it (allow "Install unknown apps" for your browser / Files app). Installs over the previous version; notes are kept.
             - **Windows**: download the `-win.zip`, unzip, keep your `google-config.json` next to `VoidDraw.exe`, run it.
 
-            What's new in 1.2: own branding and `.voiddraw` file format, credits screen, fixed phone layout, S Pen side button erases, + button for new notes, folders (nested, move, rename, drag & drop, search), live note sharing.
+            What's new in 1.2.1: S Pen side button now erases on Samsung phones (strike through words to erase, like Samsung Notes); fixed the notes list overlapping when pen settings are open. (1.2: own branding, .voiddraw files, credits, phone layout, + button, folders, live sharing.)
           files: VoidDraw-*.apk
           make_latest: true
 

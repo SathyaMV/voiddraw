@@ -1,4 +1,13 @@
+import { Capacitor } from "@capacitor/core";
+import { VoidNative } from "./auth.js";
+
 // Stylus side button -> eraser.
+//
+// On Android the main work happens natively (MainActivity): a stroke that
+// starts with the S Pen side button held reaches the canvas as an eraser-tip
+// stroke, including Samsung's own S Pen action codes. This file covers other
+// platforms (Windows pens, desktop browsers) and keeps the native setting in
+// step with the app's "Pen side button erases" option.
 //
 // The canvas already switches to the eraser while a stylus reports its
 // eraser button (PointerEvent.button === 5) and switches back on release.
@@ -14,7 +23,13 @@ function isBarrelPress(e) {
   return e.pointerType === "pen" && (e.button === 2 || (e.buttons & 2) === 2);
 }
 
+
+export function syncNativePenSetting(enabled) {
+  if (Capacitor.getPlatform() === "android") VoidNative.setPenSideButtonEraser({ enabled: !!enabled }).catch(() => {});
+}
+
 export function installPenSideButtonEraser(root, isEnabled) {
+  syncNativePenSetting(isEnabled());
   let penButtonUntil = 0;
 
   const onPointerDown = (e) => {
